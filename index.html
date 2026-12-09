@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conquista el Conocimiento</title>
+<meta name="author" content="Ajiacooo">
+<meta name="description" content="Juego de trivia por equipos: conquista el mapa del mundo respondiendo preguntas sin abusar de las ayudas. La IA como herramienta, no como dependencia.">
+<meta property="og:title" content="Conquista el Conocimiento">
+<meta property="og:description" content="Conquista el mundo respondiendo preguntas, sin abusar de las ayudas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div class="mar" aria-hidden="true"><svg id="fondo" class="fondo"></svg></div>
+
+<!-- 1. Portada -->
+<section class="pantalla centro" id="portada">
+  <h1 class="titulo"><span>Conquista</span><span>el</span><span>Conocimiento</span></h1>
+  <button class="btn grande" data-accion="ir-jugadores">¡Juguemos!</button>
+  <button class="btn fantasma" data-accion="abrir-ajustes">Ajustes</button>
+  <p class="firma">Hecho por Ajiacooo</p>
+</section>
+
+<!-- 2. Número de conquistadores -->
+<section class="pantalla centro" id="jugadores" hidden>
+  <h2 class="marcador">#&nbsp;de conquistadores</h2>
+  <div class="opciones-jug">
+    <button class="tarjeta-jug" data-accion="elegir-jugadores" data-n="2"><span class="caras" data-caras="2"></span><b>2</b>Conquistadores</button>
+    <button class="tarjeta-jug" data-accion="elegir-jugadores" data-n="3"><span class="caras" data-caras="3"></span><b>3</b>Conquistadores</button>
+  </div>
+  <button class="btn fantasma" data-accion="ir-portada">Volver</button>
+</section>
+
+<!-- 2b. Perfiles de los conquistadores -->
+<section class="pantalla centro" id="perfiles" hidden>
+  <h2 class="marcador">Perfiles de los conquistadores</h2>
+  <div class="perfiles" id="perfilesCaja"></div>
+  <div class="fila"><button class="btn fantasma" data-accion="ir-jugadores">Volver</button><button class="btn grande" data-accion="ir-instrucciones">¡Listos!</button></div>
+</section>
+
+<!-- 3. Instrucciones -->
+<section class="pantalla centro" id="instrucciones" hidden>
+  <div class="hoja">
+    <h2 class="marcador">Instrucciones</h2>
+    <ul class="reglas">
+      <li><b>R</b>esponde las preguntas sin abusar de las ayudas de la IA.</li>
+      <li><b>E</b>xpande tu imperio: conquista territorios vecinos a los tuyos o róbaselos a otro equipo.</li>
+      <li><b>S</b>i fallas usando ayudas, pierdes más puntos. Si aciertas con ayuda, ganas menos.</li>
+    </ul>
+    <p class="nota" id="resumenPuntos"></p>
+    <div class="caja-tiempo">Tienes <span id="minutosTxt">3 minutos</span></div>
+    <div class="fila"><button class="btn fantasma" data-accion="ir-perfiles">Volver</button><button class="btn grande" data-accion="empezar">¡A conquistar!</button></div>
+  </div>
+</section>
+
+<!-- 4. Juego -->
+<section class="pantalla juego" id="juego" hidden>
+  <header class="barra">
+    <span class="turno" id="turno"></span>
+    <span class="reloj" id="reloj" aria-live="off">3:00</span>
+    <div class="botones-barra">
+      <button class="btn mini" data-accion="pausa" id="btnPausa">Pausa</button>
+      <button class="btn mini" data-accion="narrador" id="btnNarrador">Narrador: sí</button>
+      <button class="btn mini" data-accion="sonido" id="btnSonido">Sonido: sí</button>
+      <button class="btn mini" data-accion="salir" id="btnSalir">Salir</button>
+    </div>
+  </header>
+  <div class="mapa-caja"><svg id="mapa" role="group" aria-label="Mapa del mundo por territorios"></svg></div>
+  <p class="estado" id="estado" aria-live="polite"></p>
+  <footer class="equipos" id="equipos"></footer>
+</section>
+
+<!-- Tarjeta de pregunta -->
+<div class="capa" id="capaPregunta" hidden><div class="carta" id="carta" role="dialog" aria-modal="true" aria-label="Pregunta"></div></div>
+
+<!-- 5. Final: podio -->
+<section class="pantalla centro final" id="podio" hidden>
+  <h2 class="marcador">¡Se acabó el tiempo!</h2>
+  <div class="podio" id="podioCaja"></div>
+  <button class="btn grande" data-accion="ir-ojo">Siguiente</button>
+</section>
+
+<!-- 6. Pero ¡ojo! -->
+<section class="pantalla centro final" id="ojo" hidden>
+  <p class="ojo">PERO<br>¡OJO!</p>
+  <button class="btn grande" data-accion="ir-apoyos">¿Por qué?</button>
+</section>
+
+<!-- 7. ¿Quién más usó apoyos? -->
+<section class="pantalla centro final" id="apoyos" hidden>
+  <div class="hoja ancha">
+    <h2 class="marcador">¿Quién más usó apoyos?</h2>
+    <ol class="lista-apoyos" id="listaApoyos"></ol>
+    <p class="estudio">Abusar de la IA y de las ayudas pasa factura: en un estudio del MIT Media Lab, quienes escribieron ensayos con ChatGPT mostraron hasta un <mark>55 % menos</mark> de conectividad cerebral que quienes escribieron sin ayuda, sobre todo en redes ligadas al <mark>procesamiento profundo</mark>, la memoria y la <mark>creatividad</mark>.</p>
+    <p class="fuente">Kosmyna y otros (2025), «Your Brain on ChatGPT», MIT Media Lab. Estudio preliminar con 54 participantes, aún sin revisión de pares.</p>
+    <button class="btn grande" data-accion="ir-felicidades">Ver quién ganó de verdad</button>
+  </div>
+</section>
+
+<!-- 8. Felicitaciones -->
+<section class="pantalla centro final" id="felicidades" hidden>
+  <svg class="confeti" id="confeti" aria-hidden="true"></svg>
+  <div class="caras-ganador" id="carasGanador"></div>
+  <h2 class="felicidades" id="felicidadesTxt"></h2>
+  <p class="sub" id="felicidadesSub"></p>
+  <div class="fila">
+    <button class="btn grande" data-accion="otra-vez">Jugar otra vez</button>
+    <button class="btn fantasma" data-accion="ir-portada">Inicio</button>
+  </div>
+</section>
+
+<!-- Ajustes -->
+<div class="capa" id="capaAjustes" hidden><div class="carta" role="dialog" aria-modal="true" aria-label="Ajustes">
+  <h2 class="marcador chico">Ajustes</h2>
+  <div class="ajustes" id="ajustes"></div>
+  <h3>Sonido y narrador</h3>
+  <div class="bancos" id="interruptores"></div>
+  <h3>Bancos de preguntas</h3>
+  <div class="bancos" id="bancos"></div>
+  <p class="nota">Las preguntas están en <code>js/datos/preguntas.js</code>. Los cambios aquí se guardan en este navegador. La voz del narrador es la del navegador: en Edge y Chrome suena mejor.</p>
+  <div class="fila"><button class="btn" data-accion="guardar-ajustes">Guardar</button><button class="btn fantasma" data-accion="restaurar-ajustes">Valores por defecto</button></div>
+</div></div>
+
+<script src="js/datos/mapa.js"></script>
+<script src="js/datos/preguntas.js"></script>
+<script src="js/juego.js"></script>
+</body>
+</html>

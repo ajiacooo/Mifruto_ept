@@ -1,0 +1,218 @@
+/* Conquista el Conocimiento · Ajiacooo · MIT
+   VOICE juego de mesa para el salón: enérgico, con trazo a mano como el boceto
+   IDEA un tablero de conquista sobre un mar azul tipo radar; los territorios se pintan del color de cada equipo
+   PICTURE el mapamundi real, grande, con puentes marítimos; la pregunta llega como una carta encima
+   COLOUR mar azul profundo, tierra clara, amarillo de acento; equipos rojo, azul y verde
+   TYPE Permanent Marker para títulos (como el boceto) + Changa para el texto
+   LAYOUT laptop: barra arriba, mapa al centro, equipos abajo; teléfono: lo mismo apilado y con scroll */
+:root{--mar:#0b1f4d;--mar2:#14358a;--tierra:#e9eef8;--tinta:#0b1f4d;--blanco:#fff;--suave:#c8d4f2;--acento:#ffd21f;--linea:rgba(255,255,255,.16);--panel:#102a66;--ok:#22c55e;--mal:#ef3b4f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 40%,var(--mar2) 0%,var(--mar) 70%);color:var(--blanco);font:16px/1.45 Changa,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:400;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+input{font:inherit}
+code{font-size:.92em;color:var(--acento)}
+[hidden]{display:none!important}
+
+/* Fondo: el mapa apagado detrás de las pantallas de menú */
+.mar{position:fixed;inset:0;z-index:-1;display:grid;place-items:center;opacity:.22;pointer-events:none}
+.fondo{width:min(1400px,140vw);height:auto}
+
+/* Pantallas */
+.pantalla{min-height:100%;padding:24px max(4vw,16px)}
+.centro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.btn{background:var(--acento);color:var(--tinta);font-weight:700;padding:10px 22px;box-shadow:0 4px 0 #b38f00;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b38f00}
+.btn.grande{font:30px "Permanent Marker",Changa,cursive;padding:14px 40px;border-radius:18px}
+.btn.fantasma{background:transparent;color:var(--suave);box-shadow:none;border:2px solid var(--linea)}
+.btn.fantasma:hover{border-color:var(--acento);color:#fff}
+.btn.mini{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;padding:6px 14px;font-weight:600}
+.btn.mini:hover{background:rgba(255,255,255,.2)}
+.marcador{font:clamp(34px,5vw,56px) "Permanent Marker",Changa,cursive;text-wrap:balance}
+.marcador.chico{font-size:34px;margin-bottom:10px}
+.firma{color:var(--suave);font-size:14px;margin:0}
+.nota{color:var(--suave);font-size:14px;margin:0}
+
+/* Portada */
+.titulo{font:clamp(54px,10vw,120px) "Permanent Marker",Changa,cursive;display:flex;flex-direction:column;align-items:center;gap:4px;transform:rotate(-2deg)}
+.titulo span{background:var(--acento);color:var(--tinta);padding:0 .25em;border-radius:22px 10px 26px 8px / 12px 24px 8px 20px;line-height:1.1}
+.titulo span:nth-child(2){font-size:.55em;background:#fff}
+
+/* Número de conquistadores */
+.opciones-jug{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.tarjeta-jug{background:#fff;color:var(--tinta);border:4px solid var(--tinta);outline:4px solid #fff;padding:22px 34px;display:flex;flex-direction:column;align-items:center;gap:6px;font:26px "Permanent Marker",cursive;min-width:240px;transition:transform .15s}
+.tarjeta-jug b{font-size:64px;line-height:1;font-weight:400}
+.tarjeta-jug:hover{transform:rotate(-2deg) scale(1.04);outline-color:var(--acento)}
+.caras{display:flex;gap:6px}
+.caras svg{width:52px;height:auto}
+
+/* Perfiles */
+.perfiles{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:16px;width:min(1180px,100%);text-align:left}
+.perfil{background:#fff;color:var(--tinta);border-radius:20px;border:5px solid var(--c);padding:14px 16px;display:grid;gap:10px;align-content:start}
+.perfil-cara{display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.perfil-cara svg{width:96px;height:auto}
+.perfil-cara span{font:26px "Permanent Marker",cursive;color:var(--c)}
+.perfil label{display:grid;gap:4px;font-size:14px;color:#4a5a86}
+.perfil input{border:2px solid #c3cde6;border-radius:10px;padding:8px 10px;font-size:17px;font-weight:600;min-height:44px;color:var(--tinta);background:#fff;color-scheme:light;width:100%}
+.grupo{display:grid;gap:6px}
+.grupo>span{font-size:14px;color:#4a5a86}
+.muestras{display:flex;flex-wrap:wrap;gap:6px}
+.muestra{width:36px;min-height:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #c3cde6}
+.muestra.sel{box-shadow:0 0 0 3px var(--tinta)}
+.muestra:disabled{opacity:.2;cursor:not-allowed}
+.accesorios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.acc{background:#f3f6fc;border:2px solid transparent;border-radius:12px;padding:4px 2px;display:grid;justify-items:center;gap:0}
+.acc svg{width:44px;height:auto}
+.acc small{font-size:13px;line-height:1.1;color:#4a5a86;text-align:center}
+.acc:hover{border-color:#c3cde6}
+.acc.sel{border-color:var(--tinta);background:#fff6cc}
+
+/* Instrucciones */
+.hoja{background:#fff;color:var(--tinta);border-radius:22px;padding:clamp(22px,4vw,40px);max-width:720px;width:100%;display:flex;flex-direction:column;gap:18px;align-items:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.hoja.ancha{max-width:820px}
+.hoja .nota{color:#4a5a86}
+.reglas{list-style:none;margin:0;padding:0;text-align:left;display:grid;gap:12px;font-size:clamp(18px,2.2vw,22px)}
+.reglas li{padding-left:28px;position:relative}
+.reglas li::before{content:"—";position:absolute;left:0;font-weight:700}
+.reglas b{font:1.6em "Permanent Marker",cursive;line-height:.8}
+.caja-tiempo{font:clamp(26px,4vw,38px) "Permanent Marker",cursive;padding:14px 34px;border:3px solid var(--tinta);border-radius:12px;outline:10px solid #dfe5f3}
+
+/* Juego */
+.juego{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px;padding:10px max(1.6vw,12px) 12px}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.turno{flex:1 1 260px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px}
+.turno i{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.reloj{font:40px "Permanent Marker",cursive;font-variant-numeric:tabular-nums;min-width:3.2ch;text-align:center;background:#fff;color:var(--tinta);border-radius:12px;padding:0 14px;line-height:1.3}
+.reloj.poco{background:var(--mal);color:#fff;animation:latido 1s infinite}
+.botones-barra{display:flex;gap:6px;flex-wrap:wrap}
+.mapa-caja{position:relative;min-height:220px}
+.mapa-caja svg{position:absolute;inset:0;width:100%;height:100%}
+.estado{margin:0;text-align:center;font-size:17px;font-weight:600;min-height:26px}
+.estado b{color:var(--acento)}
+.equipos{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px}
+.eq{background:#fff;color:var(--tinta);border-radius:16px;padding:8px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 12px;border:4px solid transparent;transition:transform .2s}
+.eq.activo{border-color:var(--c);transform:translateY(-4px);box-shadow:0 6px 0 var(--c)}
+.eq svg{width:52px;height:auto;grid-row:span 2}
+.eq .j{font:20px "Permanent Marker",cursive;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq .t{font-size:14px;color:#4a5a86}
+.eq .p{font:30px "Permanent Marker",cursive;grid-row:span 2;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eq .p small{display:block;font:500 12px Changa,sans-serif;color:#4a5a86}
+
+/* Mapa */
+.terr path{fill:var(--tierra);stroke:var(--mar);stroke-width:.8;transition:fill .4s}
+.terr.de path{fill:var(--c)}
+.terr.ok{cursor:pointer}
+.terr.ok path{stroke:var(--acento);stroke-width:2.6;stroke-dasharray:6 4;animation:marcha 1.1s linear infinite}
+.terr.ok:hover path,.terr.ok:focus path{filter:brightness(1.12);stroke-width:3.6}
+.terr.elegido path{stroke:#fff;stroke-width:3.6;stroke-dasharray:none}
+.etq{font:600 10.5px Changa,sans-serif;fill:#fff;stroke:rgba(11,31,77,.9);stroke-width:3px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.guia{stroke:rgba(255,255,255,.7);stroke-width:1;fill:none;pointer-events:none}
+.puente{stroke:rgba(255,255,255,.6);stroke-width:2.4;stroke-dasharray:1 6;stroke-linecap:round;fill:none;pointer-events:none}
+.doble circle{fill:var(--acento);stroke:var(--mar);stroke-width:1.2}
+.doble text{font:700 8.5px Changa,sans-serif;fill:var(--tinta);text-anchor:middle;pointer-events:none}
+.sin-etq .etq,.sin-etq .guia,.sin-etq .doble{display:none}
+@keyframes marcha{to{stroke-dashoffset:-20}}
+@keyframes latido{50%{transform:scale(1.06)}}
+
+/* Carta de pregunta */
+.capa{position:fixed;inset:0;background:rgba(4,12,38,.72);display:grid;place-items:center;padding:14px;z-index:5}
+.carta{background:#fff;color:var(--tinta);width:min(860px,100%);max-height:100%;overflow:auto;border-radius:22px;padding:clamp(16px,3vw,28px);box-shadow:0 0 0 10px #dfe5f3,0 24px 50px rgba(0,0,0,.4)}
+.cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--tinta);border-radius:99px;padding:2px 16px;font:20px "Permanent Marker",cursive}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.lugar{display:inline-flex;align-items:center;gap:8px;font:22px "Permanent Marker",cursive}
+.lugar svg{width:38px;height:38px}
+.lugar path{fill:var(--tinta)}
+.lugar small{font:600 14px Changa,sans-serif;color:#4a5a86}
+.seg{font:30px "Permanent Marker",cursive;font-variant-numeric:tabular-nums}
+.barra-t{height:12px;border:2px solid var(--tinta);border-radius:99px;margin:8px 0 14px;overflow:hidden}
+.barra-t div{height:100%;background:var(--acento);transition:width .25s linear}
+.barra-t.poco div{background:var(--mal)}
+.preg{font-size:clamp(21px,2.6vw,28px);font-weight:700;line-height:1.2;margin:0 0 14px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{background:#fff;border:3px solid var(--tinta);text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px;padding:10px 14px;font-size:18px;font-weight:600;line-height:1.2;position:relative;overflow:hidden}
+.opt .l{font:30px "Permanent Marker",cursive;line-height:1;grid-row:span 2}
+.opt:hover:not(:disabled){background:#fff6cc}
+.opt:disabled{cursor:default}
+.opt.fuera{opacity:.25;text-decoration:line-through}
+.opt.bien{background:#d6f8e3;border-color:var(--ok)}
+.opt.malo{background:#ffe0e4;border-color:var(--mal)}
+.voto{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#4a5a86}
+.voto span{flex:1;height:8px;border-radius:9px;background:#e4e9f5;overflow:hidden}
+.voto span b{display:block;height:100%;background:var(--tinta)}
+.ayudas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ayuda{background:#fff;border:3px solid var(--tinta);padding:6px 14px;font-weight:700;font-size:16px}
+.ayuda:hover:not(:disabled){background:#fff6cc}
+.ayuda:disabled{opacity:.35;cursor:default}
+.ayuda.usada{background:var(--acento);opacity:1}
+.pista{margin-top:12px;background:#fff6cc;border-left:6px solid var(--acento);border-radius:8px;padding:10px 14px}
+.trato{margin:14px 0 0;font-size:15px;color:#4a5a86}
+.trato b{color:var(--tinta)}
+.veredicto{font:clamp(30px,5vw,44px) "Permanent Marker",cursive;margin:10px 0 4px}
+.veredicto.si{color:#14833d}
+.veredicto.no{color:var(--mal)}
+.cifra{font:34px "Permanent Marker",cursive}
+.dato{background:#eef2fb;border-radius:10px;padding:10px 14px;margin:10px 0 0}
+.fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+.carta .fila{justify-content:flex-start;margin-top:16px}
+
+/* Final */
+.final{background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.08),transparent 60%)}
+.podio{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,20px);width:min(760px,100%)}
+.escalon{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.escalon svg{width:clamp(56px,8vw,84px);height:auto}
+.escalon .n{font:20px "Permanent Marker",cursive}
+.escalon .pts{color:var(--suave);font-weight:600}
+.bloque{width:100%;background:#fff;color:var(--tinta);border-radius:12px 12px 0 0;display:grid;place-items:center;font:clamp(48px,7vw,72px) "Permanent Marker",cursive;border-top:8px solid var(--c)}
+.ojo{font:clamp(90px,18vw,220px) "Permanent Marker",cursive;line-height:.95;margin:0;color:#fff;text-shadow:6px 6px 0 rgba(255,210,31,.55);transform:rotate(-4deg)}
+.lista-apoyos{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:8px}
+.lista-apoyos li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:12px;background:#eef2fb;border-radius:14px;padding:8px 14px;text-align:left}
+.lista-apoyos .pos{font:30px "Permanent Marker",cursive}
+.lista-apoyos svg{width:42px;height:42px}
+.lista-apoyos .nom{font:22px "Permanent Marker",cursive}
+.lista-apoyos .det{display:block;font-size:14px;color:#4a5a86}
+.lista-apoyos .cant{font:30px "Permanent Marker",cursive;white-space:nowrap}
+.estudio{font-size:19px;line-height:1.45;margin:0;text-align:left}
+.estudio mark{background:var(--acento);color:var(--tinta);padding:0 .2em;border-radius:6px}
+.fuente{font-size:13px;color:#4a5a86;margin:0;text-align:left;align-self:stretch}
+.felicidades{font:clamp(48px,8vw,96px) "Permanent Marker",cursive;text-wrap:balance;max-width:16ch}
+.sub{font:clamp(22px,3vw,32px) "Permanent Marker",cursive;color:var(--acento);margin:0}
+.caras-ganador{display:flex;gap:10px}
+.caras-ganador svg{width:clamp(90px,14vw,140px);height:auto}
+.confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.confeti rect{animation:caer var(--d) linear infinite;animation-delay:var(--r)}
+@keyframes caer{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
+
+/* Ajustes */
+.ajustes{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px;margin:8px 0 14px}
+.ajustes label,.bancos label{display:grid;gap:4px;font-size:14px;color:#4a5a86}
+.ajustes input{border:2px solid #c3cde6;border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px;color:var(--tinta);background:#fff;width:100%}
+.bancos{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 12px}
+.bancos label{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--tinta);min-height:44px}
+.bancos input{width:20px;height:20px}
+.carta h3{font-size:18px;font-weight:700}
+
+@media (max-width:820px){
+  html,body{height:auto}
+  .juego{height:auto}
+  .mapa-caja{overflow-x:auto;min-height:0}
+  .mapa-caja svg{position:static;display:block;width:max(100%,760px);height:auto}
+  .equipos{grid-template-columns:minmax(0,1fr)}
+  .eq.activo{transform:none}
+  .perfiles{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .opts{grid-template-columns:minmax(0,1fr)}
+  .reloj{font-size:32px}
+  .btn.grande{font-size:24px;padding:12px 28px}
+  .tarjeta-jug{min-width:0;width:100%}
+  .lista-apoyos li{grid-template-columns:auto minmax(0,1fr) auto}
+  .lista-apoyos svg{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .terr.ok path,.reloj.poco,.confeti rect{animation:none}
+  .btn,.eq,.tarjeta-jug,.terr path{transition:none}
+}
