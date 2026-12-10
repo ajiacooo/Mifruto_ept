@@ -7,7 +7,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "mapa": "node herramientas/generar-mapa.mjs"
+    "mapa": "node herramientas/generar-mapa.mjs",
+    "revisar": "node herramientas/revisar-preguntas.mjs"
   },
   "devDependencies": {
     "d3-geo": "3.1.2",

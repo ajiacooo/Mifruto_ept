@@ -20,11 +20,12 @@
   // Perfiles por defecto: también colorean el mapa de fondo de los menús.
   const EQUIPOS = [0, 1, 2].map(i => ({ nombre: 'Equipo ' + PALETA[i].nombre, color: PALETA[i].color, accesorio: 'ninguno' }));
   const AYUDAS = [
-    { id: 'pista', nombre: 'Pista' },
-    { id: 'mitad', nombre: '50/50' },
-    { id: 'voto', nombre: 'Votación' },
-    { id: 'tiempo', nombre: '+15 s' },
+    { id: 'pista', nombre: 'Pista', que: 'Una frase que orienta, pero no te da la respuesta.' },
+    { id: 'mitad', nombre: '50/50', que: 'Quita dos respuestas incorrectas.' },
+    { id: 'voto', nombre: 'Votación', que: 'Muestra qué votó el público. Ojo: el público también se equivoca.' },
+    { id: 'tiempo', nombre: '+15 s', que: 'Suma 15 segundos al reloj de la pregunta.' },
   ];
+  const icono = id => `<svg class="ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   const DEF = { minutos: 3, segundos: 25, acierto: 100, costoAyuda: 30, fallo: 25, falloAyuda: 50, ayudas: 3, bancos: BANCOS.map(b => b.id), sonido: true, narrador: true, leerPreguntas: false };
   const INTERRUPTORES = [['sonido', 'Efectos de sonido'], ['narrador', 'Voz del narrador'], ['leerPreguntas', 'El narrador lee cada pregunta']];
   const CAMPOS = [
@@ -184,9 +185,25 @@
   const ganancia = (n, valor) => Math.max(10, cfg.acierto - cfg.costoAyuda * n) * valor;
   const perdida = n => (n ? cfg.falloAyuda : cfg.fallo);
 
-  function mazoNuevo() {
+  // Preguntas ya vistas: se recuerdan entre partidas en este navegador, para no repetir
+  // ninguna hasta que salgan todas las de los bancos elegidos.
+  let vistas = new Set(leer('cec-vistas', []));
+  const poolActual = () => {
     const pool = BANCOS.filter(b => cfg.bancos.includes(b.id)).flatMap(b => b.preguntas);
-    return barajar(pool.length ? pool.slice() : BANCOS.flatMap(b => b.preguntas));
+    return pool.length ? pool : BANCOS.flatMap(b => b.preguntas);
+  };
+  function mazoNuevo() {
+    const pool = poolActual();
+    const nuevas = pool.filter(q => !vistas.has(q.p));
+    if (nuevas.length >= 15) return barajar(nuevas);
+    // Quedan pocas sin salir: se juegan primero (pop toma del final) y después vuelve a empezar el ciclo.
+    vistas.clear();
+    guardar('cec-vistas', []);
+    return barajar(pool.filter(q => !nuevas.includes(q))).concat(barajar(nuevas.slice()));
+  }
+  function marcarVista(q) {
+    vistas.add(q.p);
+    guardar('cec-vistas', [...vistas]);
   }
 
   function nuevaPartida(n) {
@@ -234,6 +251,7 @@
     }
     if (!S.mazo.length) S.mazo = mazoNuevo();
     const q = S.mazo.pop();
+    marcarVista(q);
     const opciones = barajar([{ txt: q.r, ok: true }, ...q.x.map(txt => ({ txt, ok: false }))]);
     S.actual = { terr: id, q, opciones, usadas: [], fuera: [], votos: null, t: cfg.segundos, res: null };
     S.fase = 'pregunta';
@@ -395,14 +413,14 @@
       <p class="preg">${esc(a.q.p)}</p><div class="opts">${opts}</div>`;
     if (!r) {
       const visibles = a.opciones.length - a.fuera.length;
-      const btn = (id, nombre, extraOff) => `<button class="ayuda${a.usadas.includes(id) ? ' usada' : ''}" data-accion="ayuda" data-id="${id}" ${extraOff || a.usadas.includes(id) || eq.ayudas[id] < 1 || S.pausa ? 'disabled' : ''}>${nombre} (${eq.ayudas[id]})</button>`;
-      html += `<div class="ayudas">${btn('pista', 'Pista', !a.q.pista)}${btn('mitad', '50/50', visibles < 3)}${btn('voto', 'Votación')}${cfg.segundos ? btn('tiempo', '+15 s') : ''}
-        <button class="ayuda" data-accion="pausa">${S.pausa ? 'Seguir' : 'Pausa'}</button></div>`;
+      const btn = (id, nombre, extraOff) => `<button class="ayuda${a.usadas.includes(id) ? ' usada' : ''}" data-accion="ayuda" data-id="${id}" ${extraOff || a.usadas.includes(id) || eq.ayudas[id] < 1 || S.pausa ? 'disabled' : ''}>${icono(id)}<span>${nombre} <b>(${eq.ayudas[id]})</b><small>cuesta ${cfg.costoAyuda} pts</small></span></button>`;
+      html += `<div class="ayudas">${btn('pista', 'Pista', !a.q.pista)}${btn('mitad', '50/50', visibles < 3)}${btn('voto', 'Votación')}${cfg.segundos ? btn('tiempo', '+15 s') : ''}</div>`;
       if (a.usadas.includes('pista')) html += `<div class="pista">${esc(a.q.pista)}</div>`;
       if (a.votos) html += `<p class="trato">El público votó. Ojo: la mayoría también puede equivocarse.</p>`;
       const g = ganancia(n, t.valor), l = perdida(n);
       html += `<p class="trato">Si aciertas ganas <b>+${g} pts</b>${n ? '' : ` (con una ayuda solo +${ganancia(1, t.valor)})`}. Si fallas pierdes <b>${l} pts</b>${n ? ' por usar ayuda' : ` (con ayuda, ${cfg.falloAyuda})`}.</p>`;
       if (S.pausa) html += `<p class="trato"><b>Juego en pausa.</b></p>`;
+      html += `<div class="fila"><button class="btn mini claro" data-accion="pausa">${S.pausa ? 'Seguir' : 'Pausa'}</button></div>`;
     } else {
       const correcta = a.opciones.find(o => o.ok).txt;
       if (r.ok) {
@@ -487,13 +505,44 @@
     s.style.display = id === 'juego' ? 'none' : '';
     window.scrollTo(0, 0);
   }
-  function pintarInstrucciones() {
-    $('minutosTxt').textContent = `${cfg.minutos} ${plural(cfg.minutos, 'minuto', 'minutos')}`;
-    $('resumenPuntos').innerHTML = `Acierto: <b>+${cfg.acierto} pts</b> (cada ayuda resta ${cfg.costoAyuda}). Fallo: <b>−${cfg.fallo} pts</b> (con ayuda, −${cfg.falloAyuda}). Los territorios marcados ×2 dan el doble. Cada equipo tiene ${cfg.ayudas} usos de cada ayuda: Pista, 50/50, Votación y +15 s.`;
+  // Lista para marcar: el botón de empezar se habilita cuando todo está marcado.
+  function textosInstrucciones() {
+    const min = `${cfg.minutos} ${plural(cfg.minutos, 'minuto', 'minutos')}`;
+    return {
+      reglas: [
+        'En cada turno elegimos un territorio resaltado en amarillo. Después del primero, solo podemos avanzar a territorios vecinos.',
+        `Si acertamos sin ayuda ganamos ${cfg.acierto} puntos y el territorio. Los marcados ×2 valen el doble.`,
+        `Si fallamos, perdemos ${cfg.fallo} puntos.`,
+        `Tenemos ${min} para toda la partida${cfg.segundos ? ` y ${cfg.segundos} segundos por pregunta` : ''}.`,
+      ],
+      precio: `Si aciertan usando ayuda, ganan ${cfg.costoAyuda} puntos menos por cada una: ${ganancia(1, 1)} en vez de ${cfg.acierto}. Si fallan usando ayuda, pierden ${cfg.falloAyuda} en vez de ${cfg.fallo}.`,
+      cierre: 'Entendimos que cada ayuda nos cuesta puntos.',
+      min,
+    };
   }
+  function pintarInstrucciones() {
+    const t = textosInstrucciones();
+    const casilla = (id, txt) => `<label class="check"><input type="checkbox" id="${id}"><span>${esc(txt)}</span></label>`;
+    $('minutosTxt').textContent = t.min;
+    $('checklist').innerHTML = t.reglas.map((r, i) => casilla('ck-' + i, r)).join('');
+    $('precioAyudas').innerHTML = `Si aciertan usando ayuda, ganan <mark>${cfg.costoAyuda} puntos menos</mark> por cada una (${ganancia(1, 1)} en vez de ${cfg.acierto}). Si fallan usando ayuda, pierden <mark>${cfg.falloAyuda} en vez de ${cfg.fallo}</mark>.`;
+    $('ayudasGrandes').innerHTML = AYUDAS.filter(a => a.id !== 'tiempo' || cfg.segundos).map(a => `<div class="ag">${icono(a.id)}<b>${a.nombre}</b><p>${a.que}</p><small>${cfg.ayudas} ${plural(cfg.ayudas, 'uso', 'usos')} por equipo</small></div>`).join('');
+    $('checkAyudas').innerHTML = casilla('ck-ayudas', t.cierre);
+    revisarChecklist();
+  }
+  function revisarChecklist() {
+    const cajas = [...document.querySelectorAll('#instrucciones input[type=checkbox]')];
+    const faltan = cajas.filter(c => !c.checked).length;
+    $('btnEmpezar').disabled = faltan > 0;
+    $('faltan').textContent = faltan ? `Faltan ${faltan} ${plural(faltan, 'casilla', 'casillas')} por marcar.` : '¡Listos para conquistar!';
+    $('faltan').classList.toggle('listo', !faltan);
+  }
+  document.addEventListener('change', ev => { if (ev.target.closest && ev.target.closest('#instrucciones')) revisarChecklist(); });
   function abrirAjustes() {
     $('ajustes').innerHTML = CAMPOS.map(([k, l, mn, mx]) => `<label>${l}<input type="number" id="aj-${k}" min="${mn}" max="${mx}" value="${cfg[k]}"></label>`).join('');
     $('interruptores').innerHTML = INTERRUPTORES.map(([k, l]) => `<label><input type="checkbox" id="aj-${k}" ${cfg[k] ? 'checked' : ''}>${l}</label>`).join('');
+    const pool = poolActual(), n = pool.filter(q => vistas.has(q.p)).length;
+    $('vistasTxt').textContent = `Ya salieron ${n} de ${pool.length} preguntas de los bancos elegidos. No se repiten hasta que salgan todas.`;
     $('bancos').innerHTML = BANCOS.map(b => `<label><input type="checkbox" id="bk-${b.id}" ${cfg.bancos.includes(b.id) ? 'checked' : ''}>${esc(b.nombre)} (${b.preguntas.length})</label>`).join('');
     $('capaAjustes').hidden = false;
   }
@@ -528,7 +577,14 @@
       case 'ir-perfiles': pintarPerfiles(); mostrar('perfiles'); break;
       case 'ir-instrucciones': guardarPerfiles(); pintarInstrucciones(); mostrar('instrucciones'); break;
       case 'narrador': cfg.narrador = !cfg.narrador; guardar('cec-ajustes', cfg); if (!cfg.narrador) callar(); else narrar('El cronista vuelve a su puesto.'); if (S) pintarBarra(); break;
-      case 'empezar': nuevaPartida(nElegido); break;
+      case 'empezar': if (!$('btnEmpezar').disabled) nuevaPartida(nElegido); break;
+      case 'escuchar-instrucciones': {
+        const t = textosInstrucciones();
+        const antes = cfg.narrador; cfg.narrador = true;
+        narrar(`Instrucciones. ${t.reglas.join(' ')} Las ayudas tienen precio. ${t.precio} Pista: ${AYUDAS[0].que} Cincuenta cincuenta: ${AYUDAS[1].que} Votación: ${AYUDAS[2].que}${cfg.segundos ? ' Más quince segundos: ' + AYUDAS[3].que : ''} Marquen cada casilla para empezar.`);
+        cfg.narrador = antes;
+        break;
+      }
       case 'responder': responder(+b.dataset.i); break;
       case 'ayuda': usarAyuda(b.dataset.id); break;
       case 'continuar': continuar(); break;
@@ -549,6 +605,7 @@
       case 'otra-vez': nuevaPartida(S ? S.n : nElegido); break;
       case 'abrir-ajustes': abrirAjustes(); break;
       case 'guardar-ajustes': guardarAjustes(); break;
+      case 'reiniciar-vistas': vistas.clear(); guardar('cec-vistas', []); abrirAjustes(); break;
       case 'restaurar-ajustes': cfg = Object.assign({}, DEF); guardar('cec-ajustes', cfg); abrirAjustes(); break;
       default: break;
     }

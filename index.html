@@ -14,6 +14,12 @@
 <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pista" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v1.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20.5z"/></symbol>
+  <symbol id="i-mitad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"/></symbol>
+  <symbol id="i-voto" viewBox="0 0 24 24"><path fill="currentColor" d="M3 20h18v2H3zM5 12h3.5v7H5zM10.25 6h3.5v13h-3.5zM15.5 9H19v10h-3.5z"/></symbol>
+  <symbol id="i-tiempo" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4.5l3 2M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
 <div class="mar" aria-hidden="true"><svg id="fondo" class="fondo"></svg></div>
 
 <!-- 1. Portada -->
@@ -43,16 +49,22 @@
 
 <!-- 3. Instrucciones -->
 <section class="pantalla centro" id="instrucciones" hidden>
-  <div class="hoja">
-    <h2 class="marcador">Instrucciones</h2>
-    <ul class="reglas">
-      <li><b>R</b>esponde las preguntas sin abusar de las ayudas de la IA.</li>
-      <li><b>E</b>xpande tu imperio: conquista territorios vecinos a los tuyos o róbaselos a otro equipo.</li>
-      <li><b>S</b>i fallas usando ayudas, pierdes más puntos. Si aciertas con ayuda, ganas menos.</li>
-    </ul>
-    <p class="nota" id="resumenPuntos"></p>
+  <div class="hoja instr">
+    <div class="instr-cab">
+      <h2 class="marcador">Instrucciones</h2>
+      <button class="btn oscuro" data-accion="escuchar-instrucciones">Escuchar instrucciones</button>
+    </div>
+    <p class="aviso">Marquen cada casilla para poder empezar.</p>
+    <div class="checklist" id="checklist"></div>
+    <section class="bloque-ayudas" aria-labelledby="tituloAyudas">
+      <h3 class="marcador medio" id="tituloAyudas">Las ayudas tienen precio</h3>
+      <p class="precio" id="precioAyudas"></p>
+      <div class="ayudas-grandes" id="ayudasGrandes"></div>
+      <div class="checklist" id="checkAyudas"></div>
+    </section>
     <div class="caja-tiempo">Tienes <span id="minutosTxt">3 minutos</span></div>
-    <div class="fila"><button class="btn fantasma" data-accion="ir-perfiles">Volver</button><button class="btn grande" data-accion="empezar">¡A conquistar!</button></div>
+    <p class="faltan" id="faltan" aria-live="polite"></p>
+    <div class="fila"><button class="btn fantasma oscuro-borde" data-accion="ir-perfiles">Volver</button><button class="btn grande" id="btnEmpezar" data-accion="empezar" disabled>¡A conquistar!</button></div>
   </div>
 </section>
 
@@ -120,6 +132,7 @@
   <div class="bancos" id="interruptores"></div>
   <h3>Bancos de preguntas</h3>
   <div class="bancos" id="bancos"></div>
+  <div class="fila izq"><p class="nota" id="vistasTxt"></p><button class="btn mini claro" data-accion="reiniciar-vistas">Reiniciar preguntas vistas</button></div>
   <p class="nota">Las preguntas están en <code>js/datos/preguntas.js</code>. Los cambios aquí se guardan en este navegador. La voz del narrador es la del navegador: en Edge y Chrome suena mejor.</p>
   <div class="fila"><button class="btn" data-accion="guardar-ajustes">Guardar</button><button class="btn fantasma" data-accion="restaurar-ajustes">Valores por defecto</button></div>
 </div></div>

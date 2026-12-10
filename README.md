@@ -11,7 +11,7 @@ La pregunta de fondo es cómo usar la IA como herramienta y no como dependencia 
 1. **Portada:** «¡Juguemos!».
 2. **Número de conquistadores:** 2 o 3 equipos.
 3. **Perfiles:** cada equipo elige su nombre, su color (8 opciones, sin repetir) y un accesorio para su carita: corona, casco vikingo, sombrero vueltiao, explorador, bicornio, laurel o gafas. Los perfiles quedan guardados para la siguiente partida.
-4. **Instrucciones:** responde sin abusar de las ayudas de la IA, expande tu imperio, y recuerda que tienes 3 minutos.
+4. **Instrucciones:** una lista de reglas que los equipos deben marcar, una por una, para poder empezar, y una sección grande con el precio de cada ayuda. El botón «Escuchar instrucciones» hace que el narrador las lea en voz alta.
 5. **Mapa:** en su turno, cada equipo elige un territorio resaltado. El primero puede ser cualquiera; después solo se puede avanzar a territorios vecinos (por tierra o por los puentes marítimos punteados), estén libres o sean de otro equipo.
 6. **Pregunta:** cuatro opciones (a, b, c, d), un reloj por pregunta y cuatro ayudas.
 7. **Final:** cuando se acaba el tiempo aparecen el podio por puntos, el «Pero ¡ojo!», el conteo de quién usó más apoyos y la felicitación al equipo que menos ayuda usó.
@@ -47,7 +47,9 @@ No necesita instalación. Descarga la carpeta y abre `index.html` con doble clic
 
 ## Editar las preguntas
 
-Están en `js/datos/preguntas.js`, en tres bancos: **Colombia**, **Cultura general** e **IA y aprendizaje**. Cada pregunta se escribe así:
+Están en `js/datos/preguntas.js`: 237 preguntas en tres bancos, **Colombia** (32), **Cultura general** (189) e **IA y aprendizaje** (16).
+
+El juego recuerda en cada navegador qué preguntas ya salieron y no repite ninguna hasta agotar los bancos elegidos; después vuelve a empezar. En **Ajustes** se ve cuántas han salido y se puede reiniciar ese conteo. Cada pregunta se escribe así:
 
 ```js
 { p: '¿Cuál es la capital de Colombia?', r: 'Bogotá', x: ['Medellín', 'Cali', 'Cartagena'], pista: 'Está en el altiplano, a unos 2.600 metros de altura.', dato: 'Bogotá fue fundada en 1538.' },
@@ -59,7 +61,15 @@ Están en `js/datos/preguntas.js`, en tres bancos: **Colombia**, **Cultura gener
 - `pista`: debe orientar, no dar la respuesta.
 - `dato` (opcional): aparece después de responder.
 
-Las opciones se barajan en cada partida. Para crear un banco nuevo, copia un bloque `{ id, nombre, preguntas: [...] }` y cámbiale el `id`.
+Las opciones se barajan en cada partida.
+
+Cuida el largo de las opciones: si la correcta suele ser la más larga (o nunca lo es), los jugadores aprenden a adivinar por el tamaño. Para revisarlo:
+
+```bash
+npm run revisar
+```
+
+El revisor marca un banco cuando la respuesta correcta es la más larga en más del 25 % de sus preguntas o en menos del 10 %, o la más corta en más del 25 %. Para crear un banco nuevo, copia un bloque `{ id, nombre, preguntas: [...] }` y cámbiale el `id`.
 
 ## Publicarlo en GitHub Pages
 
@@ -93,7 +103,8 @@ css/estilos.css             estilos
 js/juego.js                 lógica del juego
 js/datos/preguntas.js       bancos de preguntas
 js/datos/mapa.js            mapa generado (32 territorios)
-herramientas/generar-mapa.mjs  generador del mapa
+herramientas/generar-mapa.mjs     generador del mapa
+herramientas/revisar-preguntas.mjs revisa el largo de las respuestas
 ```
 
 ## Créditos
@@ -101,4 +112,4 @@ herramientas/generar-mapa.mjs  generador del mapa
 - Mapa: [Natural Earth](https://www.naturalearthdata.com/) (dominio público), vía el paquete [world-atlas](https://github.com/topojson/world-atlas).
 - Fuentes: Permanent Marker y Changa, de Google Fonts (licencia SIL Open Font).
 - Dato del final: Kosmyna, N. y otros (2025). *Your Brain on ChatGPT: Accumulation of Cognitive Debt when Using an AI Assistant for Essay Writing Task*. MIT Media Lab, arXiv:2506.08872. Es un estudio preliminar (54 participantes, sin revisión de pares) que midió hasta un 55 % menos de conectividad cerebral en quienes escribieron con ChatGPT.
-- Algunas preguntas de cultura general se adaptaron de una lista pública de preguntas y respuestas; las opciones incorrectas, pistas y datos son propios.
+- Las preguntas de cultura general se adaptaron de la lista pública «235 preguntas de cultura general y sus respuestas». Se descartaron las repetidas y las de temas muy locales de España, y se corrigieron las desactualizadas (por ejemplo, el país más poblado del mundo ya es India). Las opciones incorrectas, las pistas y los datos son propios.
